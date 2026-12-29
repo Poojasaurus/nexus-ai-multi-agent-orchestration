@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+    background-color: #06060b;
+    background-image:
+      radial-gradient(ellipse 65% 45% at 15% 0%, rgba(139, 92, 246, 0.14), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 85% 5%, rgba(37, 99, 235, 0.12), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.nexus-card {
+  background: linear-gradient(155deg, rgba(21, 21, 33, 0.88), rgba(11, 11, 19, 0.95));
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 20px 44px -24px rgba(0, 0, 0, 0.9);
+}
+
+.nexus-card-interactive {
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.nexus-card-interactive:hover {
+  border-color: rgba(167, 139, 250, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 32px -12px rgba(139, 92, 246, 0.35);
+  transform: translateY(-1px);
+}
+
+.nexus-glow-btn {
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 52%, #2563eb 100%);
+  box-shadow: 0 8px 26px -6px rgba(124, 58, 237, 0.55);
+  transition: filter 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+}
+
+.nexus-glow-btn:hover:not(:disabled) {
+  filter: brightness(1.09);
+  box-shadow: 0 10px 30px -4px rgba(124, 58, 237, 0.7);
+  transform: translateY(-1px);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.55);
+}

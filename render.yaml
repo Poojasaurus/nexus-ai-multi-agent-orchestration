@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: nexus-ai-multi-agent-orchestration
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
+      # For persistent PostgreSQL in production (Render free Postgres or external Neon/Supabase URL):
+      - key: DATABASE_URL
+        sync: false
+    # Note: Render persistent disk storage for ChromaDB requires a paid Starter instance ($7/mo):
+    # disk:
+    #   name: nexus-persistent-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

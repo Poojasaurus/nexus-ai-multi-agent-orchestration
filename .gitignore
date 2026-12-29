@@ -1,0 +1,26 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Databases & Local Runtime Storage
+backend/data/
+*.db
+*.sqlite
+chroma_data/
+
+# Frontend Build & Dependencies
+frontend/node_modules/
+frontend/dist/
+
+# Logs & OS Files
+*.log
+.DS_Store
+Thumbs.db
