@@ -63,10 +63,14 @@ class Settings:
             provider = "ollama" if "11434" in self.openai_base_url else "openai_compatible"
             return provider, self.openai_api_key, self.openai_base_url, self.openai_model
         if self.groq_api_key:
-            model = self.openai_model if self.openai_model != "gpt-4o-mini" else "llama-3.1-8b-instant"
+            model = self.openai_model
+            if not model or model.startswith(("gpt-", "gemini-")):
+                model = "llama-3.1-8b-instant"
             return "groq_free_tier", self.groq_api_key, "https://api.groq.com/openai/v1", model
         if self.gemini_api_key:
-            model = self.openai_model if self.openai_model != "gpt-4o-mini" else "gemini-2.0-flash"
+            model = self.openai_model
+            if not model or model.startswith(("gpt-", "llama")):
+                model = "gemini-2.0-flash"
             return "gemini_free_tier", self.gemini_api_key, "https://generativelanguage.googleapis.com/v1beta/openai/", model
         return "unconfigured", "", "", self.openai_model
 

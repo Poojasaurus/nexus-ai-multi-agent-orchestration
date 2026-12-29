@@ -11,8 +11,6 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: OPENAI_MODEL
-        value: llama-3.1-8b-instant
       - key: CORS_ORIGINS
         value: https://poojasaurus.github.io
       # Optional free PostgreSQL connection string (e.g. Neon.tech / Supabase free tier)

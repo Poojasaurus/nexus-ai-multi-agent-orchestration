@@ -25,7 +25,7 @@ COPY backend ./backend
 WORKDIR /app/backend
 ENV HOST=0.0.0.0
 ENV PORT=8001
-ENV NEXUS_DATA_DIR=/var/data
+ENV NEXUS_DATA_DIR=/tmp/nexus_data
 EXPOSE 8001
 
 CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8001}"]

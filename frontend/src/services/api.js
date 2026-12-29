@@ -2,6 +2,12 @@ const STORAGE_KEY_API = "nexus_custom_api_base_v1";
 
 function getStoredApiBase() {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const paramApi = (params.get("backend") || params.get("api") || "").trim().replace(/\/$/, "");
+    if (paramApi && /^https?:\/\//i.test(paramApi)) {
+      localStorage.setItem(STORAGE_KEY_API, paramApi);
+      return paramApi;
+    }
     return (localStorage.getItem(STORAGE_KEY_API) || "").trim().replace(/\/$/, "");
   } catch {
     return "";

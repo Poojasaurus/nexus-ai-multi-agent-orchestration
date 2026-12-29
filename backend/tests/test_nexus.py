@@ -73,6 +73,7 @@ def test_zero_cost_llm_provider_resolution(monkeypatch):
 
     monkeypatch.setattr(settings, "groq_api_key", "")
     monkeypatch.setattr(settings, "gemini_api_key", "AIza_test_free_key")
+    monkeypatch.setattr(settings, "openai_model", "llama-3.1-8b-instant")
     provider, key, base_url, model = settings.resolve_llm_config()
     assert provider == "gemini_free_tier"
     assert key == "AIza_test_free_key"
