@@ -131,13 +131,29 @@ export default function DashboardLayout({
       </aside>
 
       <main className="flex-1 min-w-0 p-4 md:p-7 space-y-5 overflow-y-auto">
+        {!health && (
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 px-4 py-3 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>
+                <strong>Backend API Offline / Not Connected:</strong> Running static frontend without a connected FastAPI backend. Start the backend locally (<code className="px-1 py-0.5 rounded bg-black/40">localhost:8001</code>) or set a free backend URL in <strong>Settings</strong>.
+              </span>
+            </div>
+            <button
+              onClick={() => handleSelect("settings")}
+              className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 font-semibold cursor-pointer"
+            >
+              Connect Backend
+            </button>
+          </div>
+        )}
+
         {health && !openaiReady && (
           <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 px-4 py-3 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0" />
               <span>
-                <strong>OPENAI_API_KEY not configured:</strong> Add your key to{" "}
-                <code className="px-1.5 py-0.5 rounded bg-black/40">NEXUS-AI/.env</code> (or deployment env vars) to run live OpenAI agents. Memory, Analytics, History &amp; UI controls remain live.
+                <strong>Free LLM Key Not Configured:</strong> Add a ₹0 key (<code className="px-1.5 py-0.5 rounded bg-black/40">GROQ_API_KEY</code>, <code className="px-1.5 py-0.5 rounded bg-black/40">GEMINI_API_KEY</code>, or local Ollama) in <code className="px-1.5 py-0.5 rounded bg-black/40">NEXUS-AI/.env</code> to run live agents.
               </span>
             </div>
             <button

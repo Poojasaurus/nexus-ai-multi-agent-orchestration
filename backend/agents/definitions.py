@@ -79,23 +79,25 @@ SYSTEM_PROMPTS: Dict[str, str] = {
 
 
 class MissingAPIKeyError(RuntimeError):
-    """Raised cleanly when OPENAI_API_KEY is missing so execution never fakes AI results."""
+    """Raised cleanly when no LLM API key is configured so execution never fakes AI results."""
 
 
 def build_chat_model(temperature: float = 0.2) -> ChatOpenAI:
-    if not settings.openai_api_key:
+    provider, api_key, base_url, model_name = settings.resolve_llm_config()
+    if not api_key:
         raise MissingAPIKeyError(
-            "OPENAI_API_KEY is not configured. Add a valid key to NEXUS-AI/.env and restart the backend to execute AI agents."
+            "No LLM API key configured. Add a free-tier GROQ_API_KEY, GEMINI_API_KEY, local Ollama URL, "
+            "or OPENAI_API_KEY to NEXUS-AI/.env to execute AI agents."
         )
     kwargs: Dict[str, Any] = {
-        "model": settings.openai_model,
-        "api_key": settings.openai_api_key,
+        "model": model_name,
+        "api_key": api_key,
         "temperature": temperature,
         "timeout": 45,
         "max_retries": 2,
     }
-    if settings.openai_base_url:
-        kwargs["base_url"] = settings.openai_base_url
+    if base_url:
+        kwargs["base_url"] = base_url
     return ChatOpenAI(**kwargs)
 
 

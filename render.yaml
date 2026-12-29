@@ -6,19 +6,15 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
-      - key: OPENAI_API_KEY
+      # Configure one free-tier key (no billing required): GROQ_API_KEY or GEMINI_API_KEY
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false
       - key: OPENAI_MODEL
-        value: gpt-4o-mini
-      - key: TAVILY_API_KEY
-        sync: false
+        value: llama-3.1-8b-instant
       - key: CORS_ORIGINS
-        value: "*"
-      # For persistent PostgreSQL in production (Render free Postgres or external Neon/Supabase URL):
+        value: https://poojasaurus.github.io
+      # Optional free PostgreSQL connection string (e.g. Neon.tech / Supabase free tier)
       - key: DATABASE_URL
         sync: false
-    # Note: Render persistent disk storage for ChromaDB requires a paid Starter instance ($7/mo):
-    # disk:
-    #   name: nexus-persistent-data
-    #   mountPath: /var/data
-    #   sizeGB: 1

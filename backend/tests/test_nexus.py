@@ -51,11 +51,33 @@ def test_health_agents_and_missing_key_handling(client: TestClient, monkeypatch)
     assert {a["id"] for a in agents} == {"supervisor", "memory", "research", "analysis", "writer", "reviewer"}
 
     monkeypatch.setattr(settings, "openai_api_key", "")
+    monkeypatch.setattr(settings, "groq_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
     res = client.post("/api/tasks", json={"description": "Research Quantum Computing"})
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "failed"
     assert "OPENAI_API_KEY" in (body["error_message"] or "")
+
+
+def test_zero_cost_llm_provider_resolution(monkeypatch):
+    monkeypatch.setattr(settings, "openai_api_key", "")
+    monkeypatch.setattr(settings, "groq_api_key", "gsk_test_free_key")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "openai_model", "gpt-4o-mini")
+    provider, key, base_url, model = settings.resolve_llm_config()
+    assert provider == "groq_free_tier"
+    assert key == "gsk_test_free_key"
+    assert "api.groq.com" in base_url
+    assert model == "llama-3.1-8b-instant"
+
+    monkeypatch.setattr(settings, "groq_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "AIza_test_free_key")
+    provider, key, base_url, model = settings.resolve_llm_config()
+    assert provider == "gemini_free_tier"
+    assert key == "AIza_test_free_key"
+    assert "generativelanguage.googleapis.com" in base_url
+    assert model == "gemini-2.0-flash"
 
 
 def test_chromadb_user_isolated_memory_lifecycle(client: TestClient):

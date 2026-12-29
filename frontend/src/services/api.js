@@ -1,7 +1,30 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const STORAGE_KEY_API = "nexus_custom_api_base_v1";
+
+function getStoredApiBase() {
+  try {
+    return (localStorage.getItem(STORAGE_KEY_API) || "").trim().replace(/\/$/, "");
+  } catch {
+    return "";
+  }
+}
+
+export function getEffectiveApiBase() {
+  const envBase = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/$/, "");
+  return getStoredApiBase() || envBase;
+}
+
+export function setCustomApiBase(url) {
+  const cleaned = String(url || "").trim().replace(/\/$/, "");
+  if (!cleaned) {
+    localStorage.removeItem(STORAGE_KEY_API);
+  } else {
+    localStorage.setItem(STORAGE_KEY_API, cleaned);
+  }
+}
 
 function apiUrl(path) {
-  return `${API_BASE}${path}`;
+  const base = getEffectiveApiBase();
+  return `${base}${path}`;
 }
 
 async function requestJson(path, options = {}) {
@@ -20,7 +43,8 @@ async function requestJson(path, options = {}) {
 }
 
 export const api = {
-  apiBase: API_BASE,
+  getApiBase: getEffectiveApiBase,
+  setApiBase: setCustomApiBase,
   getTaskPdfUrl: (taskId) => apiUrl(`/api/tasks/${encodeURIComponent(taskId)}/pdf`),
 
   getHealth: () => requestJson("/api/health"),

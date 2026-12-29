@@ -10,8 +10,8 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-7C3AED?style=flat-square)](https://langchain-ai.github.io/langgraph/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Memory-2563EB?style=flat-square)](https://www.trychroma.com/)
 
-**Live Application (HTTPS):** https://buying-opponents-takes-theories.trycloudflare.com  
-**One-Click Cloud Host (Render Docker Blueprint):** https://render.com/deploy?repo=https://github.com/Poojasaurus/nexus-ai-multi-agent-orchestration
+**Live Portfolio Frontend (₹0 GitHub Pages):** https://poojasaurus.github.io/nexus-ai-multi-agent-orchestration/  
+**One-Click Zero-Cost Backend (Render Free Docker Blueprint):** https://render.com/deploy?repo=https://github.com/Poojasaurus/nexus-ai-multi-agent-orchestration
 
 </div>
 
@@ -83,12 +83,23 @@ flowchart TD
 
 ## 6. Local Installation & Running
 
-### 1. Environment Variables
-Copy `.env.example` to `.env` inside the root `NEXUS-AI/` directory:
+### 1. Environment Variables (₹0 / Free Tier Supported)
+Copy `.env.example` to `.env` inside the root `NEXUS-AI/` directory. You can use a **100% free-tier LLM provider** (no paid OpenAI credits needed):
 ```env
-OPENAI_API_KEY=sk-your-openai-key
-OPENAI_MODEL=gpt-4o-mini
-TAVILY_API_KEY=                # optional; uses DuckDuckGo fallback if empty
+# Option A: Groq Free Tier (Recommended - ₹0, no credit card)
+GROQ_API_KEY=gsk_your_free_groq_key
+OPENAI_MODEL=llama-3.1-8b-instant
+
+# Option B: Google Gemini AI Studio Free Tier (₹0)
+# GEMINI_API_KEY=AIza_your_free_gemini_key
+# OPENAI_MODEL=gemini-2.0-flash
+
+# Option C: Local Ollama (100% offline & free) or OpenAI
+# OPENAI_API_KEY=ollama
+# OPENAI_BASE_URL=http://localhost:11434/v1
+# OPENAI_MODEL=llama3.2
+
+TAVILY_API_KEY=                # optional; uses DuckDuckGo keyless search if empty
 ```
 
 ### 2. Run Backend
@@ -116,20 +127,30 @@ pytest -v tests/test_nexus.py
 
 ---
 
-## 7. Production Deployment
+## 7. Strictly Zero-Cost (₹0) Deployment Architecture
 
-### Option A: Single-Service Docker / Render (Recommended)
-1. Use the included [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) (or click the **One-Click Render Blueprint** link at the top).
-2. Add `OPENAI_API_KEY` (and `DATABASE_URL` if using external/Render PostgreSQL) as environment secrets in Render.
-3. Render automatically runs `/api/health` checks and serves both the built React frontend and FastAPI API over HTTPS.
+NEXUS AI is configured so you can showcase the platform online at **₹0 cost with zero credit card required**:
 
-### Option B: Split Frontend (Vercel / Netlify) + Backend (Render / Railway)
-1. Deploy `frontend/` to **Vercel** (`frontend/vercel.json`) or **Netlify** (`netlify.toml`) and set `VITE_API_BASE_URL=https://your-backend.onrender.com`.
-2. Deploy the Docker/FastAPI backend (`Dockerfile` / `render.yaml`) to **Render** or **Railway**, setting:
-   - `OPENAI_API_KEY` (your OpenAI secret)
-   - `DATABASE_URL` (PostgreSQL URI for persistent SQL records across restarts)
-   - `CHROMA_HOST`, `CHROMA_PORT`, `CHROMA_API_KEY` (for persistent remote ChromaDB, or mount `/var/data` persistent disk on paid plans)
-   - `CORS_ORIGINS=https://your-app.vercel.app`
+### Option A: 24/7 Permanent Frontend on GitHub Pages (Already Configured — ₹0)
+- **URL:** `https://poojasaurus.github.io/nexus-ai-multi-agent-orchestration/`
+- Automatically built and deployed on every push to `main` via `.github/workflows/deploy-pages.yml` (`GITHUB_PAGES=true`).
+- Open **Settings → Backend API Endpoint** inside the deployed site to connect any running FastAPI backend URL (Render Free, Hugging Face Spaces Free, or a local tunnel), stored locally in your browser (`localStorage`).
+
+### Option B: Zero-Cost Backend Hosting (No Credit Card Required)
+1. **Render Free Docker Web Service (`plan: free` in `render.yaml`)**
+   - Click the **One-Click Zero-Cost Backend** link at the top, sign in to Render with GitHub, and deploy (`plan: free`).
+   - Add either `GROQ_API_KEY` or `GEMINI_API_KEY` (free tier) in Render Environment Variables.
+   - Copy your Render URL (`https://<your-service>.onrender.com`) and paste it into the GitHub Pages **Settings → Backend API Endpoint** field (or use the Render URL directly since FastAPI also serves the bundled React frontend).
+2. **Hugging Face Spaces Free CPU Basic (`₹0`)**
+   - Create a free Docker Space pointing to this repository's `Dockerfile` (`PORT=7860`, 2 vCPU / 16 GB RAM free).
+
+### Free-Tier Hosting Limitations (Important)
+| Component | Zero-Cost Limit / Behavior | Paid Upgrade Needed For |
+| :--- | :--- | :--- |
+| **GitHub Pages (Frontend)** | Static UI hosting only (24/7 online, ₹0) | Requires connecting an external FastAPI URL for live AI tasks |
+| **Render Free Web Service** | Sleeps after **15 min inactivity** (~30–60s cold start), 512 MB RAM, **ephemeral disk** (local SQLite/ChromaDB reset on restart) | Always-on uptime + persistent SQLite/Chroma disk (`$7/mo` Starter + Disk) |
+| **Free Database Persistence** | Connect an external free Postgres URI (`DATABASE_URL` via Neon/Supabase free tier) | Managed Render PostgreSQL after free trial expires |
+| **LLM Inference** | Groq / Gemini AI Studio free tiers have per-minute rate limits | Higher rate limits or GPT-4o paid usage |
 
 ---
 

@@ -86,13 +86,15 @@ def _serialize_task(task: Task, include_details: bool = False) -> Dict[str, Any]
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
     seed_agents_if_needed(db)
+    provider, api_key, _, model_name = settings.resolve_llm_config()
     return {
         "status": "ok",
         "app": settings.app_name,
         "version": settings.version,
         "database_dialect": "sqlite" if settings.database_url.startswith("sqlite") else "postgresql",
-        "openai_configured": bool(settings.openai_api_key),
-        "openai_model": settings.openai_model,
+        "llm_provider": provider,
+        "openai_configured": bool(api_key),
+        "openai_model": model_name,
         "search_provider": "tavily" if settings.tavily_api_key else "duckduckgo_keyless",
         "memory": get_memory_backend_status(),
         "queue_mode": "celery" if settings.use_celery else "in_process_async",
@@ -132,11 +134,12 @@ def create_task(payload: TaskCreateRequest, db: Session = Depends(get_db)) -> Di
     db.add(task)
     db.commit()
 
-    if not settings.openai_api_key:
+    provider, api_key, _, model_name = settings.resolve_llm_config()
+    if not api_key:
         task.status = "failed"
         task.error_message = (
-            "OPENAI_API_KEY is missing in backend environment. Configure OPENAI_API_KEY in NEXUS-AI/.env "
-            "to enable live LangGraph multi-agent execution."
+            "No LLM API key configured (OPENAI_API_KEY, free GROQ_API_KEY, or free GEMINI_API_KEY missing). "
+            "Configure a zero-cost key in NEXUS-AI/.env or backend env vars to run LangGraph agents."
         )
         task.completed_at = datetime.now(timezone.utc)
         db.commit()
@@ -382,10 +385,12 @@ def get_analytics(db: Session = Depends(get_db)) -> Dict[str, Any]:
 
 @router.get("/settings")
 def get_settings_info(db: Session = Depends(get_db)) -> Dict[str, Any]:
+    provider, api_key, _, model_name = settings.resolve_llm_config()
     return {
-        "openai_configured": bool(settings.openai_api_key),
-        "openai_model": settings.openai_model,
-        "available_models": ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1"],
+        "llm_provider": provider,
+        "openai_configured": bool(api_key),
+        "openai_model": model_name,
+        "available_models": ["gpt-4o-mini", "llama-3.1-8b-instant", "llama-3.3-70b-versatile", "gemini-2.0-flash", "gpt-4o"],
         "search_provider": "tavily" if settings.tavily_api_key else "duckduckgo",
         "memory": get_memory_backend_status(),
         "database_dialect": "sqlite" if settings.database_url.startswith("sqlite") else "postgresql",
@@ -397,7 +402,9 @@ def get_settings_info(db: Session = Depends(get_db)) -> Dict[str, Any]:
 def update_settings_info(payload: SettingsUpdateRequest) -> Dict[str, Any]:
     if payload.openai_model:
         settings.openai_model = payload.openai_model.strip()
+    provider, api_key, _, model_name = settings.resolve_llm_config()
     return {
-        "openai_model": settings.openai_model,
-        "openai_configured": bool(settings.openai_api_key),
+        "llm_provider": provider,
+        "openai_model": model_name,
+        "openai_configured": bool(api_key),
     }
