@@ -21,6 +21,7 @@ async function requestJson(path, options = {}) {
 
 export const api = {
   apiBase: API_BASE,
+  getTaskPdfUrl: (taskId) => apiUrl(`/api/tasks/${encodeURIComponent(taskId)}/pdf`),
 
   getHealth: () => requestJson("/api/health"),
 

@@ -27,9 +27,18 @@ def _get_collection():
     try:
         import chromadb
 
-        persist_path = Path(settings.chroma_persist_dir)
-        persist_path.mkdir(parents=True, exist_ok=True)
-        _chroma_client = chromadb.PersistentClient(path=str(persist_path))
+        if settings.chroma_host:
+            headers = {"Authorization": f"Bearer {settings.chroma_api_key}"} if settings.chroma_api_key else None
+            _chroma_client = chromadb.HttpClient(
+                host=settings.chroma_host,
+                port=settings.chroma_port,
+                ssl=settings.chroma_ssl,
+                headers=headers,
+            )
+        else:
+            persist_path = Path(settings.chroma_persist_dir)
+            persist_path.mkdir(parents=True, exist_ok=True)
+            _chroma_client = chromadb.PersistentClient(path=str(persist_path))
         _chroma_collection = _chroma_client.get_or_create_collection(
             name="nexus_project_memory",
             metadata={"description": "User-scoped long-term vector memory for NEXUS AI"},
@@ -46,6 +55,7 @@ def get_memory_backend_status() -> Dict[str, Any]:
     col, err = _get_collection()
     return {
         "chromadb_available": col is not None,
+        "mode": "remote_http" if settings.chroma_host else "local_persistent",
         "persist_dir": settings.chroma_persist_dir,
         "count": col.count() if col is not None else 0,
         "error": err,

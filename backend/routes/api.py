@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,7 @@ from orchestration.workflow import (
     seed_agents_if_needed,
     unregister_task_subscriber,
 )
+from services.report_pdf import build_task_pdf_bytes
 from services.task_queue import dispatch_workflow_task
 
 router = APIRouter(prefix="/api", tags=["NEXUS AI Orchestration API"])
@@ -173,6 +174,20 @@ def get_task_detail(task_id: str, db: Session = Depends(get_db)) -> Dict[str, An
     if not task:
         raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
     return _serialize_task(task, include_details=True)
+
+
+@router.get("/tasks/{task_id}/pdf")
+def export_task_pdf(task_id: str, db: Session = Depends(get_db)):
+    """Generate and stream a structured ReportLab PDF dossier for the specified task."""
+    task = db.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
+    pdf_bytes = build_task_pdf_bytes(task)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="nexus_{task_id}.pdf"'},
+    )
 
 
 @router.get("/tasks/{task_id}/stream")

@@ -35,6 +35,10 @@ class Settings:
         os.getenv("DATABASE_URL", f"sqlite:///{(DEFAULT_DATA_DIR / 'nexus.db').as_posix()}")
     )
     chroma_persist_dir: str = os.getenv("CHROMA_PERSIST_DIR", str(DEFAULT_DATA_DIR / "chroma_db"))
+    chroma_host: str = os.getenv("CHROMA_HOST", "").strip()
+    chroma_port: int = int(os.getenv("CHROMA_PORT", "8000"))
+    chroma_ssl: bool = os.getenv("CHROMA_SSL", "true").lower() == "true"
+    chroma_api_key: str = os.getenv("CHROMA_API_KEY", "").strip()
     cors_origins: tuple[str, ...] = tuple(
         item.strip()
         for item in os.getenv(

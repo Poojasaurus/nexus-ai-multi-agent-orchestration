@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   Eraser,
+  FileText,
   Loader2,
   Play,
   ShieldAlert,
@@ -374,10 +375,18 @@ export default function WorkspacePage({ activeTaskId, onSelectTask, onRefreshGlo
                       </button>
                       <button
                         onClick={downloadMarkdown}
-                        className="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/35 border border-violet-500/40 text-xs text-violet-200 flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs text-zinc-200 flex items-center gap-1 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" /> Save .md
                       </button>
+                      <a
+                        href={api.getTaskPdfUrl(taskDetail.id)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/35 border border-violet-500/40 text-xs text-violet-200 flex items-center gap-1"
+                      >
+                        <FileText className="w-3.5 h-3.5" /> Export PDF
+                      </a>
                     </div>
                   </div>
                   <div className="rounded-xl bg-[#06060b] border border-zinc-800 p-4">

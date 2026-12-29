@@ -123,9 +123,13 @@ pytest -v tests/test_nexus.py
 2. Add `OPENAI_API_KEY` (and `DATABASE_URL` if using external/Render PostgreSQL) as environment secrets in Render.
 3. Render automatically runs `/api/health` checks and serves both the built React frontend and FastAPI API over HTTPS.
 
-### Option B: Split Frontend (Vercel) + Backend (Render/Railway)
-1. Deploy `frontend/` to **Vercel** (`frontend/vercel.json` is preconfigured for SPA rewrites) and set `VITE_API_BASE_URL=https://your-backend.onrender.com`.
-2. Deploy the Docker/FastAPI backend to **Render** or **Railway**, setting `CORS_ORIGINS=https://your-app.vercel.app` and `OPENAI_API_KEY`.
+### Option B: Split Frontend (Vercel / Netlify) + Backend (Render / Railway)
+1. Deploy `frontend/` to **Vercel** (`frontend/vercel.json`) or **Netlify** (`netlify.toml`) and set `VITE_API_BASE_URL=https://your-backend.onrender.com`.
+2. Deploy the Docker/FastAPI backend (`Dockerfile` / `render.yaml`) to **Render** or **Railway**, setting:
+   - `OPENAI_API_KEY` (your OpenAI secret)
+   - `DATABASE_URL` (PostgreSQL URI for persistent SQL records across restarts)
+   - `CHROMA_HOST`, `CHROMA_PORT`, `CHROMA_API_KEY` (for persistent remote ChromaDB, or mount `/var/data` persistent disk on paid plans)
+   - `CORS_ORIGINS=https://your-app.vercel.app`
 
 ---
 
@@ -136,6 +140,7 @@ pytest -v tests/test_nexus.py
 | `POST` | `/api/tasks` | Create a multi-agent task and start LangGraph orchestration |
 | `GET` | `/api/tasks` | Search, filter, and list persisted tasks |
 | `GET` | `/api/tasks/{task_id}` | Retrieve full task details, agent trace logs, and approvals |
+| `GET` | `/api/tasks/{task_id}/pdf` | Export a formatted ReportLab PDF report for any task |
 | `GET` | `/api/tasks/{task_id}/stream` | Server-Sent Events stream for real-time agent updates |
 | `POST` | `/api/tasks/{task_id}/cancel` | Stop an active task |
 | `POST` | `/api/tasks/{task_id}/approve` | Submit `approved` or `rejected` for a pending Human Approval gate |
@@ -154,4 +159,4 @@ pytest -v tests/test_nexus.py
 - Multi-user JWT authentication and role-based workspace teams.
 - Parallel fan-out tool calling across multiple Research Agent branches.
 - Distributed Celery + Redis worker scaling for high-concurrency queues.
-- Exportable Markdown / PDF executive dossiers directly from Task History.
+- Role-based multi-tenant team permissions and audit exports.

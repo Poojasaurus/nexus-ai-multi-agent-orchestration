@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { ArrowUpRight, History, Search } from "lucide-react";
+import { ArrowUpRight, FileText, History, Search } from "lucide-react";
+import { api } from "../services/api";
 
 export default function TaskHistoryPage({ tasks, onOpenTask }) {
   const [search, setSearch] = useState("");
@@ -100,7 +101,16 @@ export default function TaskHistoryPage({ tasks, onOpenTask }) {
                     {t.execution_time_ms ? `${(t.execution_time_ms / 1000).toFixed(2)}s` : "—"}
                   </td>
                   <td className="py-3 pr-3 text-zinc-400">{new Date(t.created_at).toLocaleString()}</td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 text-right space-x-1.5 whitespace-nowrap">
+                    <a
+                      href={api.getTaskPdfUrl(t.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 inline-flex items-center gap-1"
+                      title="Export Task PDF"
+                    >
+                      <FileText className="w-3 h-3" /> PDF
+                    </a>
                     <button
                       onClick={() => onOpenTask(t.id)}
                       className="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 inline-flex items-center gap-1 cursor-pointer"
